@@ -1,10 +1,35 @@
 import { neon } from "@neondatabase/serverless"
+import { Pool } from "pg"
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is not set")
+let localPool: Pool | undefined
+
+export async function query<Row extends object = Record<string, unknown>>(
+  text: string,
+  values: unknown[] = [],
+): Promise<Row[]> {
+  const connectionString = process.env.DATABASE_URL
+  if (!connectionString) throw new Error("DATABASE_URL is not set")
+  const hostname = new URL(connectionString).hostname
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname)
+  if (process.env.DATABASE_DRIVER === "postgres" || local) {
+    localPool ??= new Pool({ connectionString, max: 5, idleTimeoutMillis: 10_000 })
+    return (await localPool.query(text, values)).rows as Row[]
+  }
+  return await neon(connectionString).query(text, values) as Row[]
 }
 
-export const sql = neon(process.env.DATABASE_URL)
+export function sql<Row extends object = Record<string, any>>(
+  strings: TemplateStringsArray,
+  ...values: unknown[]
+): Promise<Row[]> {
+  const text = strings.reduce((result, part, index) => result + (index ? `$${index}` : "") + part, "")
+  return query<Row>(text, values)
+}
+
+export async function closeDatabase(): Promise<void> {
+  await localPool?.end()
+  localPool = undefined
+}
 
 // Types for our database entities
 export interface User {

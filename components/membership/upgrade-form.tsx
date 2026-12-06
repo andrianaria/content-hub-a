@@ -65,8 +65,8 @@ export function UpgradeForm({ plan, user }: UpgradeFormProps) {
             </div>
             <div className="bg-muted p-4 rounded-lg">
               <p className="text-sm">
-                Anda sekarang memiliki akses ke {plan.articleLimit === -1 ? "unlimited" : plan.articleLimit} artikel dan{" "}
-                {plan.videoLimit === -1 ? "unlimited" : plan.videoLimit} video
+                Anda sekarang memiliki akses ke {plan.limits.articles === -1 ? "unlimited" : plan.limits.articles} artikel dan{" "}
+                {plan.limits.videos === -1 ? "unlimited" : plan.limits.videos} video
               </p>
             </div>
           </div>
@@ -97,13 +97,13 @@ export function UpgradeForm({ plan, user }: UpgradeFormProps) {
             <div className="flex items-center">
               <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
               <span className="text-sm">
-                Akses {plan.articleLimit === -1 ? "unlimited" : `hingga ${plan.articleLimit}`} artikel premium
+                Akses {plan.limits.articles === -1 ? "unlimited" : `hingga ${plan.limits.articles}`} artikel premium
               </span>
             </div>
             <div className="flex items-center">
               <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
               <span className="text-sm">
-                Akses {plan.videoLimit === -1 ? "unlimited" : `hingga ${plan.videoLimit}`} video eksklusif
+                Akses {plan.limits.videos === -1 ? "unlimited" : `hingga ${plan.limits.videos}`} video eksklusif
               </span>
             </div>
             <div className="flex items-center">

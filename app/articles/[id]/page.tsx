@@ -9,6 +9,7 @@ import { Calendar, Lock, ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { notFound } from "next/navigation"
+import { SaveContent } from "@/components/reading/save-content"
 
 interface ArticlePageProps {
   params: Promise<{ id: string }>
@@ -75,6 +76,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               )}
             </div>
             <h1 className="text-3xl md:text-4xl font-bold mb-4 text-balance">{article.title}</h1>
+            {session ? <SaveContent kind="article" contentId={article.id} /> : null}
           </div>
 
           {!accessCheck.canAccess ? (

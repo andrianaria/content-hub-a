@@ -5,10 +5,11 @@ import { BookOpen } from "lucide-react"
 import Link from "next/link"
 
 interface LoginPageProps {
-  searchParams: { error?: string }
+  searchParams: Promise<{ error?: string }>
 }
 
-export default function LoginPage({ searchParams }: LoginPageProps) {
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { error } = await searchParams
   const getErrorMessage = (error: string) => {
     switch (error) {
       case "missing_code":
@@ -36,9 +37,9 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
             <CardDescription>Masukkan email dan password untuk mengakses konten premium</CardDescription>
           </CardHeader>
           <CardContent>
-            {searchParams.error && (
+            {error && (
               <Alert variant="destructive" className="mb-6">
-                <AlertDescription>{getErrorMessage(searchParams.error)}</AlertDescription>
+                <AlertDescription>{getErrorMessage(error)}</AlertDescription>
               </Alert>
             )}
 

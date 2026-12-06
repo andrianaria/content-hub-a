@@ -6,11 +6,13 @@ import { PlayCircle } from "lucide-react"
 import { redirect } from "next/navigation"
 
 export default async function VideosPage() {
-  const [videos, session] = await Promise.all([getVideos(), getSession()])
+  const session = await getSession()
 
   if (!session) {
     redirect("/login")
   }
+
+  const videos = await getVideos()
 
   const freeVideos = videos.filter((video) => !video.is_premium)
   const premiumVideos = videos.filter((video) => video.is_premium)

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "noEmit": false,
+    "incremental": false,
+    "outDir": ".cache/tests",
+    "rootDir": ".",
+    "plugins": []
+  },
+  "include": ["lib/editorial/domain.ts", "lib/editorial/repository.ts", "lib/editorial/origin.ts", "lib/reading/**/*.ts", "lib/db.ts"],
+  "exclude": ["node_modules", ".next", "tests"]
+}

@@ -1,30 +1,31 @@
 import { sql } from "./db"
-import type { Article, Video, SessionUser } from "./db"
+import type { Article, Video } from "./db"
+import type { SessionUser } from "./auth"
 import { MEMBERSHIP_LIMITS } from "./db"
 
 export async function getArticles(limit?: number): Promise<Article[]> {
   const query = limit
-    ? sql`SELECT * FROM articles ORDER BY created_at DESC LIMIT ${limit}`
-    : sql`SELECT * FROM articles ORDER BY created_at DESC`
+    ? sql`SELECT * FROM articles WHERE publication_status = 'published' ORDER BY created_at DESC LIMIT ${limit}`
+    : sql`SELECT * FROM articles WHERE publication_status = 'published' ORDER BY created_at DESC`
 
   return query as Promise<Article[]>
 }
 
 export async function getVideos(limit?: number): Promise<Video[]> {
   const query = limit
-    ? sql`SELECT * FROM videos ORDER BY created_at DESC LIMIT ${limit}`
-    : sql`SELECT * FROM videos ORDER BY created_at DESC`
+    ? sql`SELECT * FROM videos WHERE publication_status = 'published' ORDER BY created_at DESC LIMIT ${limit}`
+    : sql`SELECT * FROM videos WHERE publication_status = 'published' ORDER BY created_at DESC`
 
   return query as Promise<Video[]>
 }
 
 export async function getArticleById(id: number): Promise<Article | null> {
-  const result = await sql`SELECT * FROM articles WHERE id = ${id}`
+  const result = await sql`SELECT * FROM articles WHERE id = ${id} AND publication_status = 'published'`
   return (result[0] as Article) || null
 }
 
 export async function getVideoById(id: number): Promise<Video | null> {
-  const result = await sql`SELECT * FROM videos WHERE id = ${id}`
+  const result = await sql`SELECT * FROM videos WHERE id = ${id} AND publication_status = 'published'`
   return (result[0] as Video) || null
 }
 
@@ -52,25 +53,26 @@ export async function canUserAccessContent(
     return { canAccess: false, reason: "Login diperlukan untuk mengakses konten premium" }
   }
 
-  if (user.membership_type !== "free") {
-    const limits = MEMBERSHIP_LIMITS[user.membership_type]
-    const currentAccess = await getUserContentAccess(user.id, contentType)
+  if (user.membership_type === "free") {
+    return { canAccess: false, reason: "Membership aktif diperlukan untuk mengakses konten premium." }
+  }
 
-    if (contentType === "article" && currentAccess >= limits.articles) {
-      return {
-        canAccess: false,
-        reason: "Batas akses artikel telah tercapai. Upgrade membership untuk akses lebih banyak.",
-      }
-    }
+  const limits = MEMBERSHIP_LIMITS[user.membership_type]
+  const currentAccess = await getUserContentAccess(user.id, contentType)
 
-    if (contentType === "video" && currentAccess >= limits.videos) {
-      return {
-        canAccess: false,
-        reason: "Batas akses video telah tercapai. Upgrade membership untuk akses lebih banyak.",
-      }
+  if (contentType === "article" && currentAccess >= limits.articles) {
+    return {
+      canAccess: false,
+      reason: "Batas akses artikel telah tercapai. Upgrade membership untuk akses lebih banyak.",
     }
   }
 
+  if (contentType === "video" && currentAccess >= limits.videos) {
+    return {
+      canAccess: false,
+      reason: "Batas akses video telah tercapai. Upgrade membership untuk akses lebih banyak.",
+    }
+  }
   return { canAccess: true }
 }
 

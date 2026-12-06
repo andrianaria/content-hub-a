@@ -6,11 +6,13 @@ import { BookOpen } from "lucide-react"
 import { redirect } from "next/navigation"
 
 export default async function ArticlesPage() {
-  const [articles, session] = await Promise.all([getArticles(), getSession()])
+  const session = await getSession()
 
   if (!session) {
     redirect("/login")
   }
+
+  const articles = await getArticles()
 
   const freeArticles = articles.filter((article) => !article.is_premium)
   const premiumArticles = articles.filter((article) => article.is_premium)

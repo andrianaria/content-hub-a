@@ -4,7 +4,7 @@ import { sql } from "@/lib/db"
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, password, membershipType = "free" } = await request.json()
+    const { name, email, password } = await request.json()
 
     if (!name || !email || !password) {
       return NextResponse.json({ error: "Semua field harus diisi" }, { status: 400 })
@@ -24,16 +24,6 @@ export async function POST(request: NextRequest) {
     }
 
     const user = await createUser(email, password, name)
-
-    // Update membership type if not free
-    if (membershipType !== "free") {
-      await sql`
-        UPDATE users 
-        SET membership_type = ${membershipType}
-        WHERE id = ${user.id}
-      `
-      user.membership_type = membershipType as any
-    }
 
     await createSession(user)
 

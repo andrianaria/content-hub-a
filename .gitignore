@@ -32,3 +32,15 @@ AGENTS.md
 skills-lock.json
 playwright-report/
 test-results/
+
+# Private tooling and generated files
+SKILL.md
+skills/
+.github/
+.venv/
+venv/
+__pycache__/
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm

@@ -33,7 +33,7 @@ export async function createUser(email: string, password: string, name: string):
 
   const result = await sql`
     INSERT INTO users (id, email, name, password_hash, membership_type)
-    VALUES (${userId}, ${email}, ${name}, ${hashedPassword}, 'paket_a')
+    VALUES (${userId}, ${email}, ${name}, ${hashedPassword}, 'free')
     RETURNING *
   `
 
@@ -64,7 +64,7 @@ export async function createOAuthUser(
 
   const result = await sql`
     INSERT INTO users (id, email, name, oauth_provider, oauth_provider_id, membership_type)
-    VALUES (${userId}, ${email}, ${name}, ${provider}, ${providerId}, 'paket_a')
+    VALUES (${userId}, ${email}, ${name}, ${provider}, ${providerId}, 'free')
     RETURNING *
   `
 
@@ -114,7 +114,7 @@ export async function createSession(user: User): Promise<string> {
     membership_type: user.membership_type,
   }
 
-  const token = await new SignJWT(sessionUser)
+  const token = await new SignJWT({ ...sessionUser })
     .setProtectedHeader({ alg: "HS256" })
     .setExpirationTime("7d")
     .setIssuedAt()
@@ -125,6 +125,7 @@ export async function createSession(user: User): Promise<string> {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
+    path: "/",
     maxAge: 60 * 60 * 24 * 7, // 7 days
   })
 
@@ -139,7 +140,15 @@ export async function getSession(): Promise<SessionUser | null> {
     if (!token) return null
 
     const { payload } = await jwtVerify(token, sessionSecret())
-    return payload as SessionUser
+    if (typeof payload.id !== "string" || !payload.id || typeof payload.email !== "string" ||
+        (payload.name !== null && typeof payload.name !== "string") ||
+        !["free", "paket_a", "paket_b", "paket_c"].includes(String(payload.membership_type))) return null
+    return {
+      id: payload.id,
+      email: payload.email,
+      name: payload.name,
+      membership_type: payload.membership_type as SessionUser["membership_type"],
+    }
   } catch {
     return null
   }

@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Calendar, Lock, ArrowLeft, PlayCircle } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { SaveContent } from "@/components/reading/save-content"
 
 interface VideoPageProps {
   params: Promise<{ id: string }>
@@ -68,6 +69,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
               )}
             </div>
             <h1 className="text-3xl md:text-4xl font-bold mb-4 text-balance">{video.title}</h1>
+            {session ? <SaveContent kind="video" contentId={video.id} /> : null}
           </div>
 
           {!accessCheck.canAccess ? (
